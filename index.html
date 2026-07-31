@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camisetas Concepción | Catálogo Oficial</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669', 900: '#064e3b' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+  <div id="app">
+    
+    <!-- BANNER INFORMATIVO RESPONSIVO -->
+    <div class="bg-slate-900 border-b border-slate-800/80 py-2 px-4 text-center text-xs text-slate-300 font-medium">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span class="whitespace-nowrap">🚚 Envíos a todo Chile</span>
+        <span class="text-slate-600">•</span>
+        <span class="whitespace-nowrap">📍 Retiros en Collao 971, Concepción</span>
+        <span class="text-slate-600 hidden sm:inline">•</span>
+        <span class="text-brand-500 font-semibold whitespace-nowrap"> Premium Quality</span>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN RESPONSIVA -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 sm:gap-6">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-brand-500/20">
+            C
+          </div>
+          <div class="flex flex-col hidden sm:flex">
+            <span class="text-base font-bold tracking-tight text-white leading-none">Camisetas</span>
+            <span class="text-[10px] font-semibold text-brand-500 tracking-wider">CONCEPCIÓN</span>
+          </div>
+        </a>
+
+        <!-- Buscador adaptable -->
+        <div class="flex-1 max-w-lg relative min-w-0">
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 absolute left-3.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input 
+              v-model="searchQuery"
+              type="text" 
+              placeholder="Buscar..." 
+              class="w-full bg-slate-900 border border-slate-800 rounded-full py-2 pl-9 pr-8 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-all"
+            />
+            <button v-if="searchQuery" @click="searchQuery = ''" class="absolute right-2 text-slate-500 hover:text-slate-300 text-xs bg-slate-800 rounded-full w-4 h-4 flex items-center justify-center">✕</button>
+          </div>
+        </div>
+
+        <!-- Botones Header -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <button @click="scrollToLocation" class="hidden lg:block text-xs font-semibold text-slate-400 hover:text-white px-2 py-2">Ubicación</button>
+          <button @click="isFaqOpen = true" class="hidden lg:block text-xs font-semibold text-slate-400 hover:text-white px-2 py-2">FAQ</button>
+          
+          <!-- Botón Favoritos -->
+          <button 
+            @click="isFavoritesOpen = true" 
+            class="relative bg-slate-900 hover:bg-slate-800 text-slate-300 p-2 sm:p-2.5 rounded-full border border-slate-800 transition-all active:scale-95 flex items-center justify-center"
+            title="Mis Favoritos"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" :class="favorites.length > 0 ? 'text-rose-500 fill-rose-500' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+            <span v-if="favorites.length > 0" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+              {{ favorites.length }}
+            </span>
+          </button>
+
+          <!-- Botón Carrito -->
+          <button 
+            @click="isCartOpen = true" 
+            class="relative bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-brand-500/10 active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <span class="hidden sm:inline">Mi Pedido</span>
+            <span class="bg-slate-950 text-white text-[10px] sm:text-xs w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center font-bold">
+              {{ cartTotalCount }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-12 sm:space-y-16">
+
+      <!-- HERO BANNER -->
+      <section class="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 p-6 sm:p-12">
+        <div class="max-w-2xl space-y-3 sm:space-y-4">
+          <span class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-500">
+            ✦ Catálogo de Temporada
+          </span>
+          <h1 class="text-2xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+            Camisetas de fútbol Premium en Concepción. Envíos a Todo Chile
+          </h1>
+        </div>
+      </section>
+
+      <!-- CATÁLOGO -->
+      <section class="space-y-6">
+        <div class="space-y-4 pb-4 border-b border-slate-800">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Catálogo Disponible</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Mostrando {{ filteredProducts.length }} productos</p>
+            </div>
+          </div>
+
+          <!-- BARRA DE CATEGORÍAS (SIN SCROLLBAR VISIBLE) -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 pt-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scrollbar-none">
+            <button 
+              v-for="filter in filterOptions" 
+              :key="filter.value"
+              @click="activeFilter = filter.value"
+              :class="activeFilter === filter.value 
+                ? 'bg-brand-500 text-slate-950 font-extrabold shadow-lg shadow-brand-500/20 border-brand-500' 
+                : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800 font-medium'"
+              class="px-4 py-2.5 rounded-xl text-xs whitespace-nowrap transition-all border shrink-0 active:scale-95"
+            >
+              {{ filter.label }}
+            </button>
+          </div>
+        </div>
+
+        <!-- GRILLA DE PRODUCTOS RESPONSIVA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 pt-2">
+          <div 
+            v-for="product in filteredProducts" 
+            :key="product.id"
+            class="product-card group bg-slate-900/60 border border-slate-800/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-slate-700 transition-all duration-300"
+          >
+            <div @click="openProductModal(product)" class="relative aspect-[4/3] product-image-container overflow-hidden bg-slate-950 cursor-pointer group/img">
+              <!-- Badge Stock -->
+              <span 
+                :class="product.inStock ? 'bg-emerald-500/90 text-slate-950' : 'bg-amber-500/90 text-slate-950'" 
+                class="absolute top-3 left-3 z-10 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-lg backdrop-blur-md shadow-sm"
+              >
+                {{ product.inStock ? 'Stock Inmediato' : 'Bajo Pedido' }}
+              </span>
+
+              <!-- Botón Favorito -->
+              <button 
+                @click.stop="toggleFavorite(product.id)" 
+                class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-950 border border-slate-700/50 backdrop-blur-md flex items-center justify-center transition-all active:scale-90"
+                :title="isFavorite(product.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+              >
+                <svg 
+                  class="w-4 h-4 transition-colors" 
+                  :class="isFavorite(product.id) ? 'text-rose-500 fill-rose-500' : 'text-slate-400 hover:text-white'" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+              </button>
+
+              <img :src="product.image" :alt="product.name" class="w-full h-full object-cover" />
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <span class="text-[10px] sm:text-[11px] font-bold text-brand-500 tracking-wider uppercase block mb-1">
+                  {{ product.league }}
+                </span>
+                <h3 @click="openProductModal(product)" class="text-white font-bold text-sm sm:text-base leading-snug group-hover:text-brand-500 transition-colors cursor-pointer">
+                  {{ product.name }}
+                </h3>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] text-slate-500 uppercase font-semibold block">Precio</span>
+                  <span class="text-base sm:text-lg font-extrabold text-white">${{ formatPrice(product.price) }}</span>
+                </div>
+
+                <button 
+                  @click="openProductModal(product)"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold transition-all"
+                >
+                  Ver Detalle
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 📍 UBICACIÓN Y ENTREGAS -->
+      <section id="location" class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-10 space-y-6 sm:space-y-8">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Ubicación</h2>
+          <p class="text-xs text-slate-400 mt-1">Información de retiros y envíos para la ciudad de Concepción y todo Chile.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6 sm:gap-8 items-center">
+          <!-- Mapa -->
+          <div class="w-full h-64 sm:h-96 rounded-2xl overflow-hidden border border-slate-800 shadow-xl bg-slate-950 relative">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3193.388746761019!2d-73.02325372338575!3d-36.82121337224097!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m3!2s1d0!2sCollao%20971%2C%20Concepci%C3%B3n%2C%20B%C3%ADo%20B%C3%ADo!5e0!3m2!1ses!2scl!4v1711800000000!5m2!1ses!2scl" 
+              width="100%" 
+              height="100%" 
+              style="border:0;" 
+              allowfullscreen="" 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade"
+              class="filter grayscale invert contrast-125 opacity-80 hover:opacity-100 transition-all duration-300"
+            ></iframe>
+          </div>
+
+          <!-- Información -->
+          <div class="space-y-4 sm:space-y-6 text-xs sm:text-sm">
+            <p class="text-slate-300 leading-relaxed">
+              Camisetas deportivas de fútbol en Concepción realiza sus entregas <strong class="text-white">previa coordinación</strong> o directamente en el local.
+            </p>
+
+            <p class="text-slate-300 leading-relaxed bg-slate-950/60 p-3.5 sm:p-4 rounded-xl border border-slate-800/80">
+              El <strong class="text-brand-500">80% de nuestras ventas se realiza a pedido</strong> y las entregas son de <strong class="text-white">2 a 3 semanas</strong> luego de realizar la reserva.
+            </p>
+
+            <p class="text-slate-300 leading-relaxed">
+              Los envíos a cualquier ciudad del país son a costo del cliente mediante <strong class="text-white">Chilexpress</strong> o <strong class="text-white">Starken</strong>.
+            </p>
+
+            <div class="pt-4 border-t border-slate-800 grid sm:grid-cols-2 gap-4">
+              <div>
+                <span class="text-[10px] sm:text-xs uppercase font-bold text-slate-500 block mb-1">Dirección</span>
+                <p class="text-white font-bold">Collao 971, Concepción</p>
+                <a href="https://maps.google.com/?q=Collao+971,+Concepcion" target="_blank" class="inline-block mt-1 text-xs font-bold text-brand-500 hover:underline">
+                  Cómo llegar ↗
+                </a>
+              </div>
+
+              <div>
+                <span class="text-[10px] sm:text-xs uppercase font-bold text-slate-500 block mb-1">Modalidad</span>
+                <p class="text-amber-400 font-extrabold text-xs">SOLO RETIRO DE CAMISETAS</p>
+                <p class="text-slate-400 text-[11px] italic">....ES UNA TIENDA VIRTUAL....</p>
+                <p class="text-white font-bold mt-1 text-xs"> 10:00 a 20:00 hrs</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MODAL DETALLE DE PRODUCTO RESPONSIVO -->
+    <div v-if="selectedProduct" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+      <div @click="closeProductModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+
+      <div class="relative w-full max-w-3xl bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden z-10 shadow-2xl grid md:grid-cols-2 max-h-[90vh] overflow-y-auto">
+        <button @click="closeProductModal" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-slate-950/80 text-slate-400 hover:text-white flex items-center justify-center text-sm border border-slate-800">
+          ✕
+        </button>
+
+        <div class="p-4 sm:p-6 bg-slate-950 flex flex-col justify-center items-center select-none">
+          <div 
+            @touchstart="handleTouchStart"
+            @touchend="handleTouchEnd"
+            class="relative w-full aspect-square rounded-2xl overflow-hidden border border-slate-800 group bg-slate-900"
+          >
+            <img :src="currentImage" class="w-full h-full object-cover transition-all duration-300" />
+
+            <template v-if="selectedProduct.images && selectedProduct.images.length > 1">
+              <button @click="prevImage" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center border border-slate-700/50 backdrop-blur-md">❮</button>
+              <button @click="nextImage" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center border border-slate-700/50 backdrop-blur-md">❯</button>
+
+              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-slate-950/60 px-3 py-1 rounded-full backdrop-blur-md border border-slate-800">
+                <button 
+                  v-for="(_, index) in selectedProduct.images" 
+                  :key="index"
+                  @click="currentImageIndex = index"
+                  :class="currentImageIndex === index ? 'w-4 bg-brand-500' : 'w-1.5 bg-slate-600'"
+                  class="h-1.5 rounded-full transition-all duration-300"
+                ></button>
+              </div>
+            </template>
+          </div>
+
+          <div v-if="selectedProduct.images && selectedProduct.images.length > 1" class="flex gap-2 overflow-x-auto w-full pt-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <button 
+              v-for="(img, idx) in selectedProduct.images" 
+              :key="idx"
+              @click="currentImageIndex = idx"
+              :class="currentImageIndex === idx ? 'border-brand-500 opacity-100 scale-95' : 'border-slate-800 opacity-50'"
+              class="w-12 h-12 rounded-xl border-2 overflow-hidden shrink-0 transition-all"
+            >
+              <img :src="img" class="w-full h-full object-cover" />
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-bold text-brand-500 uppercase tracking-wider">{{ selectedProduct.league }}</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">{{ selectedProduct.name }}</h3>
+              <p class="text-xl sm:text-2xl font-black text-white mt-1">${{ formatPrice(selectedProduct.price) }}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-300 uppercase block">Selecciona Tu Talla:</label>
+                <button @click="isSizeGuideOpen = true" class="text-[11px] text-brand-500 hover:underline font-semibold flex items-center gap-1">
+                   ¿Cuál es mi talla?
+                </button>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button 
+                  v-for="size in selectedProduct.sizes" 
+                  :key="size"
+                  @click="selectedSize = size"
+                  :class="selectedSize === size ? 'bg-brand-500 text-slate-950 font-extrabold border-brand-500' : 'bg-slate-950 text-slate-300 border-slate-800'"
+                  class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border text-xs font-bold flex items-center justify-center transition-all"
+                >
+                  {{ size }}
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 space-y-3">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" v-model="hasCustomization" class="accent-emerald-500 w-4 h-4 rounded" />
+                <span class="text-xs font-bold text-slate-200">Personalizar (+${{ formatPrice(CUSTOMIZATION_PRICE) }})</span>
+              </label>
+
+              <div v-if="hasCustomization" class="grid grid-cols-2 gap-2 pt-1">
+                <input 
+                  type="text" 
+                  v-model="customName" 
+                  placeholder="Ej: alexis" 
+                  maxlength="10"
+                  class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 uppercase focus:outline-none focus:border-brand-500"
+                />
+                <input 
+                  type="text" 
+                  v-model="customNumber" 
+                  placeholder="Ej: 10" 
+                  maxlength="3"
+                  class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 uppercase focus:outline-none focus:border-brand-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button 
+            @click="addToCart(selectedProduct, selectedSize)"
+            class="w-full bg-brand-500 hover:bg-brand-600 text-slate-950 font-extrabold py-3.5 rounded-xl transition-all text-xs sm:text-sm shadow-lg shadow-brand-500/10 active:scale-98"
+          >
+            Añadir al Pedido (Talla {{ selectedSize }})
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL GUÍA DE TALLAS -->
+    <div v-if="isSizeGuideOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div @click="isSizeGuideOpen = false" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+      <div class="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 z-10 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="text-sm sm:text-base font-bold text-white">📐 Guía de Tallas (Aproximadas)</h3>
+          <button @click="isSizeGuideOpen = false" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+
+        <table class="w-full text-left text-xs text-slate-300">
+          <thead class="bg-slate-950 text-slate-400 font-bold uppercase border-b border-slate-800">
+            <tr>
+              <th class="p-2">Talla</th>
+              <th class="p-2">Ancho (Axila a Axila)</th>
+              <th class="p-2">Largo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60">
+            <tr><td class="p-2 font-bold text-white">S</td><td class="p-2">48 - 50 cm</td><td class="p-2">68 - 70 cm</td></tr>
+            <tr><td class="p-2 font-bold text-white">M</td><td class="p-2">51 - 53 cm</td><td class="p-2">71 - 73 cm</td></tr>
+            <tr><td class="p-2 font-bold text-white">L</td><td class="p-2">54 - 56 cm</td><td class="p-2">74 - 76 cm</td></tr>
+            <tr><td class="p-2 font-bold text-white">XL</td><td class="p-2">57 - 59 cm</td><td class="p-2">77 - 79 cm</td></tr>
+            <tr><td class="p-2 font-bold text-white">XXL</td><td class="p-2">60 - 62 cm</td><td class="p-2">80 - 82 cm</td></tr>
+          </tbody>
+        </table>
+
+        <p class="text-[11px] text-slate-500 italic">Te recomendamos medir tu camiseta favorita sobre una superficie plana para elegir la talla correcta.</p>
+      </div>
+    </div>
+
+    <!-- MODAL PREGUNTAS FRECUENTES (FAQ) -->
+    <div v-if="isFaqOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div @click="isFaqOpen = false" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+      <div class="relative w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 z-10 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="text-sm sm:text-base font-bold text-white">❓ Preguntas Frecuentes</h3>
+          <button @click="isFaqOpen = false" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <div>
+            <h4 class="font-bold text-brand-500 mb-1">¿Qué significa "Premium Quality"?</h4>
+            <p class="text-slate-300 leading-relaxed">
+              Hace referencia a la <strong>más alta calidad disponible en el mercado</strong>. Incluye telas respirables de alto rendimiento, bordados de alta definición, escudos y logos con terminaciones oficiales, y todos los detalles idénticos a las versiones profesionales.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-brand-500 mb-1">¿Qué calidad tienen las camisetas?</h4>
+            <p class="text-slate-300 leading-relaxed">Nuestra calidad es <strong>Premium Quality</strong>, asegurando una durabilidad y comodidad superior tanto para uso deportivo como casual.</p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-brand-500 mb-1">¿Cuánto tarda un pedido "Bajo Pedido"?</h4>
+            <p class="text-slate-300 leading-relaxed">El 80% de nuestras ventas se realiza a pedido. Las entregas son de <strong>2 a 3 semanas</strong> luego de realizar la reserva.</p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-brand-500 mb-1">¿Tienen tienda física?</h4>
+            <p class="text-slate-300 leading-relaxed">Somos una <strong>TIENDA VIRTUAL</strong>. Realizamos entregas únicamente para retiro de camisetas en <strong>Collao 971, Concepción</strong> (de 10:00 a 20:00 hrs) previa coordinación.</p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-brand-500 mb-1">¿Hacen envíos a todo Chile?</h4>
+            <p class="text-slate-300 leading-relaxed">Sí, realizamos envíos a cualquier ciudad del país a costo del cliente mediante <strong>Chilexpress</strong> o <strong>Starken</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAWER FAVORITOS -->
+    <div v-if="isFavoritesOpen" class="fixed inset-0 z-50 flex justify-end">
+      <div @click="isFavoritesOpen = false" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm"></div>
+
+      <div class="relative w-full max-w-md bg-slate-900 border-l border-slate-800 flex flex-col justify-between z-10 shadow-2xl">
+        <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-rose-500 fill-rose-500" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <h3 class="text-sm sm:text-base font-bold text-white">Mis Camisetas Favoritas</h3>
+          </div>
+          <button @click="isFavoritesOpen = false" class="text-slate-400 hover:text-white p-2">✕</button>
+        </div>
+
+        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+          <div v-if="favoriteProducts.length === 0" class="text-center py-16 text-slate-500 space-y-2">
+            <p class="text-2xl">❤️</p>
+            <p class="text-sm font-medium">Aún no has guardado camisetas favoritas.</p>
+          </div>
+
+          <div 
+            v-for="product in favoriteProducts" 
+            :key="product.id" 
+            class="flex items-center gap-3.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800"
+          >
+            <img :src="product.image" class="w-14 h-14 object-cover rounded-xl bg-slate-900 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <span class="text-[10px] font-bold text-brand-500 uppercase">{{ product.league }}</span>
+              <h4 class="text-xs font-bold text-white truncate">{{ product.name }}</h4>
+              <p class="text-xs font-extrabold text-white mt-0.5">${{ formatPrice(product.price) }}</p>
+
+              <button 
+                @click="openProductModal(product); isFavoritesOpen = false;" 
+                class="mt-1.5 text-[11px] font-bold text-brand-500 hover:underline flex items-center gap-1"
+              >
+                Ver Tallas / Comprar ↗
+              </button>
+            </div>
+
+            <button @click="toggleFavorite(product.id)" class="text-slate-500 hover:text-rose-500 text-xs p-2">✕</button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 border-t border-slate-800 bg-slate-950/50">
+          <button 
+            @click="isFavoritesOpen = false" 
+            class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl transition-all text-xs"
+          >
+            Continuar Explorando
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAWER CARRITO -->
+    <div v-if="isCartOpen" class="fixed inset-0 z-50 flex justify-end">
+      <div @click="isCartOpen = false" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm"></div>
+
+      <div class="relative w-full max-w-md bg-slate-900 border-l border-slate-800 flex flex-col justify-between z-10 shadow-2xl">
+        <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-white">Resumen de Pedido</h3>
+          <button @click="isCartOpen = false" class="text-slate-400 hover:text-white p-2">✕</button>
+        </div>
+
+        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+          <div v-if="cart.length === 0" class="text-center py-16 text-slate-500">
+            <p class="text-sm font-medium">Tu carrito está vacío</p>
+          </div>
+
+          <div v-for="item in cart" :key="item.cartItemId" class="flex items-center gap-3.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
+            <img :src="item.image" class="w-14 h-14 object-cover rounded-xl bg-slate-900 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="text-xs font-semibold text-white truncate">{{ item.name }}</h4>
+              <p class="text-[11px] text-slate-400">Talla: <span class="text-brand-500 font-bold">{{ item.selectedSize }}</span></p>
+              <p v-if="item.stampText" class="text-[10px] text-amber-400 font-semibold">Estampado: {{ item.stampText }}</p>
+              <p class="text-xs font-bold text-brand-500 mt-0.5">${{ formatPrice(item.unitPrice) }}</p>
+              
+              <div class="flex items-center gap-2 mt-1.5">
+                <button @click="updateQuantity(item.cartItemId, -1)" class="w-5 h-5 bg-slate-900 border border-slate-800 rounded-md text-xs font-bold text-slate-300">-</button>
+                <span class="text-xs font-bold text-white">{{ item.quantity }}</span>
+                <button @click="updateQuantity(item.cartItemId, 1)" class="w-5 h-5 bg-slate-900 border border-slate-800 rounded-md text-xs font-bold text-slate-300">+</button>
+              </div>
+            </div>
+            <button @click="removeFromCart(item.cartItemId)" class="text-slate-500 hover:text-red-400 text-xs p-1">🗑️</button>
+          </div>
+
+          <div v-if="cart.length > 0" class="pt-4 border-t border-slate-800 space-y-2">
+            <label class="text-xs font-bold text-slate-300 uppercase block">Método de Entrega:</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button 
+                @click="deliveryMethod = 'retiro'"
+                :class="deliveryMethod === 'retiro' ? 'bg-brand-500 text-slate-950 font-bold border-brand-500' : 'bg-slate-950 text-slate-400 border-slate-800'"
+                class="p-2.5 rounded-xl border text-center transition-all"
+              >
+                📍 Retiro (Collao 971)
+              </button>
+              <button 
+                @click="deliveryMethod = 'envio'"
+                :class="deliveryMethod === 'envio' ? 'bg-brand-500 text-slate-950 font-bold border-brand-500' : 'bg-slate-950 text-slate-400 border-slate-800'"
+                class="p-2.5 rounded-xl border text-center transition-all"
+              >
+                🚚 Envío (Starken/Chilexpress)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 border-t border-slate-800 bg-slate-950/50 space-y-4">
+          <div class="flex items-center justify-between text-sm font-semibold text-white">
+            <span class="text-slate-400">Total Estimado</span>
+            <span class="text-xl sm:text-2xl font-extrabold text-brand-500">${{ formatPrice(cartTotalPrice) }}</span>
+          </div>
+          <button 
+            @click="checkoutWhatsApp" 
+            :disabled="cart.length === 0"
+            :class="cart.length === 0 ? 'opacity-50 cursor-not-allowed bg-slate-800 text-slate-500' : 'bg-brand-500 hover:bg-brand-600 text-slate-950'"
+            class="w-full font-bold py-3.5 rounded-xl transition-all text-xs sm:text-sm shadow-lg shadow-brand-500/10 active:scale-98"
+          >
+            Pedir por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER RESPONSIVO -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 py-6 sm:py-8 text-center text-xs text-slate-500 space-y-3 px-4">
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-slate-400 font-medium">
+        <button @click="scrollToLocation" class="hover:text-white transition-colors">Ubicación y Entregas</button>
+        <span>•</span>
+        <button @click="isFaqOpen = true" class="hover:text-white transition-colors">Preguntas Frecuentes</button>
+        <span>•</span>
+        <button @click="isSizeGuideOpen = true" class="hover:text-white transition-colors">Guía de Tallas</button>
+      </div>
+      <p class="text-[11px] text-slate-600">📍 Punto de retiro: Collao 971, Concepción (Previa coordinación).</p>
+      <p>© 2026 Camisetas Concepción. Tienda Virtual.</p>
+    </footer>
+
+  </div>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

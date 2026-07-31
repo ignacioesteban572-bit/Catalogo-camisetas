@@ -1,0 +1,83 @@
+/* styles.css */
+
+/* Transiciones suaves globales */
+* {
+  scroll-behavior: smooth;
+}
+
+/* Ocultar barra de scroll de forma forzada para elementos horizontales */
+.scrollbar-none {
+  -ms-overflow-style: none !important;  /* IE y Edge antiguos */
+  scrollbar-width: none !important;  /* Firefox */
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none !important;  /* Chrome, Safari, Edge, Opera */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Efectos visuales para las tarjetas de productos */
+.product-card {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.15);
+}
+
+.product-image-container img {
+  transition: transform 0.4s ease;
+}
+
+.product-card:hover .product-image-container img {
+  transform: scale(1.04);
+}
+
+/* Prevenir desbordamiento horizontal en celulares */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Scroll suave y tacto optimizado para móviles */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Contenedor de la tarjeta */
+.product-card {
+  cursor: pointer;
+}
+
+/* Imagen base */
+.product-card img {
+  transition: transform 0.5s ease;
+}
+
+/* Efecto al pasar el mouse por la tarjeta */
+.product-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Ajustes específicos que complementan Tailwind */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+/* Transición suave para las imágenes al hacer hover */
+.product-card img {
+  transition: transform 0.5s ease, opacity 0.3s ease;
+}
+
+.product-card:hover img {
+  transform: scale(1.05);
+  opacity: 0.95;
+}
+
+/* Sombras teñidas de acento */
+.accent-shadow {
+  box-shadow: 0 10px 15px -3px rgba(4, 120, 87, 0.2);
+}
